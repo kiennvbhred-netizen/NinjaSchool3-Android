@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -32,7 +32,11 @@ jobs:
       - name: Prepare Android SDK
         shell: bash
         run: |
-          sdkmanager --install 'platforms;android-37' 'ndk;29.0.14206865'
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/ndk"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -d "$ANDROID_HOME/ndk/29.0.14206865" ]; then "$SDKMANAGER" --install 'ndk;29.0.14206865'; fi
+          if [ ! -d "$ANDROID_HOME/platforms/android-37" ] && [ ! -d "$ANDROID_HOME/platforms/android-37.0" ]; then "$SDKMANAGER" --install 'platforms;android-37'; fi
       - name: Prepare original MIDlet
         run: bash scripts/prepare.sh runtime
       - name: Build standalone APK with Android Gradle Plugin
