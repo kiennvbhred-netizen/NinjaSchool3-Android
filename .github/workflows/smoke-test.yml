@@ -1,0 +1,60 @@
+name: Test APK on Android 13
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/smoke-test.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  android13:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: NinjaSchool3-Android
+          run-id: 50572323233
+          github-token: ${{ github.token }}
+          path: apk
+      - name: Install Android 13 emulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="$ANDROID_HOME"
+          SDKMANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          "$SDKMANAGER" --install 'emulator' 'system-images;android-33;google_apis;x86_64'
+          echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd -n api33 -k 'system-images;android-33;google_apis;x86_64' --force
+          if [ -e /dev/kvm ]; then sudo chmod a+rw /dev/kvm; fi
+      - name: Install and launch exact APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOURCE=apk/NinjaSchool3_Android.apk
+          echo 'd742ce23940ef5e8a93ac09863bcb39232a9463801bee96076aef847b602bf07  apk/NinjaSchool3_Android.apk' | sha256sum -c -
+          nohup "$ANDROID_HOME/emulator/emulator" -avd api33 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
+          timeout 360 adb wait-for-device
+          for i in $(seq 1 120); do
+            if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ]; then break; fi
+            sleep 3
+          done
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+          adb shell getprop ro.build.version.release
+          adb install --no-streaming "$SOURCE"
+          adb shell pm list packages com.example.androidlet.ninja_school_3.debug
+          adb logcat -c
+          adb shell am start -W -n com.example.androidlet.ninja_school_3.debug/javax.microedition.shell.MicroActivity
+          sleep 12
+          adb logcat -d -s AndroidRuntime:E System.err:W ActivityManager:E > launch-log.txt
+          cat launch-log.txt
+          adb shell pidof com.example.androidlet.ninja_school_3.debug
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android13-test-logs
+          path: |
+            emulator.log
+            launch-log.txt
+          retention-days: 7
+          if-no-files-found: ignore
