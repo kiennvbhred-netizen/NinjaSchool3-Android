@@ -1,0 +1,6 @@
+.DS_Store
+Native/build/
+Native/assets/
+*.idsig
+*.keystore
+*.jks
