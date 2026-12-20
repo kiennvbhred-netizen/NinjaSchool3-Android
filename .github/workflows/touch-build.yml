@@ -1,0 +1,64 @@
+name: Build Ninja School 3 Touch APK
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/touch-build.yml'
+      - 'touch/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout open-source runtime
+        uses: actions/checkout@v4
+        with:
+          repository: nikita36078/J2ME-Loader
+          ref: 4c6da8438d9226973820b3de902f35efc225d952
+          path: runtime
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Prepare Android SDK
+        shell: bash
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/ndk"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -d "$ANDROID_HOME/ndk/29.0.14206865" ]; then "$SDKMANAGER" --install 'ndk;29.0.14206865'; fi
+          if [ ! -d "$ANDROID_HOME/platforms/android-37" ] && [ ! -d "$ANDROID_HOME/platforms/android-37.0" ]; then "$SDKMANAGER" --install 'platforms;android-37'; fi
+      - name: Prepare original MIDlet
+        run: bash scripts/prepare.sh runtime
+      - name: Prepare touch controls
+        run: python3 touch/touch_mode.py runtime
+      - name: Build standalone APK with Android Gradle Plugin
+        working-directory: runtime
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleMidletDebug
+      - name: Verify and collect installable APK
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp runtime/app/build/outputs/apk/midlet/debug/*.apk dist/NinjaSchool3_Touch.apk
+          APK=dist/NinjaSchool3_Touch.apk
+          SIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)"
+          "$SIGNER" verify --verbose --print-certs "$APK"
+          "$AAPT" dump badging "$APK" | head -50
+          sha256sum "$APK"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NinjaSchool3-Touch
+          path: dist/NinjaSchool3_Touch.apk
+          if-no-files-found: error
+          retention-days: 7
