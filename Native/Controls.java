@@ -21,20 +21,36 @@ final class Controls {
  for(Iterator<Integer> it=pointers.values().iterator();it.hasNext();)if(it.next()>=0)it.remove();
  update();
  }
+ boolean unifiedLayout=false;
  void layout(int w,int left,int right){
  cancel();width=w;int edge=w-right;
- joyX=left+55;extraX=edge-153;
+ if(unifiedLayout){
+  // 4.0HI Fix1: Low thumb-friendly joystick + bottom-right HD combat cluster matching UnifiedUiHud 1-to-1
+  joyX=(w<=450)?Math.max(44,left+48):Math.max(50,left+56);
+  joyY=194;
+  // Use the HD combat arc. Keep the original key codes, including 0 (swap) and 8 (stomp).
+  extraX=edge-138;
+  CX[0]=left+36;CX[1]=edge-36;
+  CX[2]=edge-65;CX[3]=edge-24;
+  boolean compact=w<=460;
+  int[] x=compact?new int[]{28,28,66,66,98,98,66,28}:new int[]{34,34,82,82,122,122,82,34};
+  int[] y=compact?new int[]{112,202,212,176,212,178,140,154}:new int[]{102,198,208,166,208,170,126,146};
+  int[] rad=compact?new int[]{14,20,14,14,13,13,13,15}:new int[]{15,23,17,16,14,14,14,17};
+  for(int i=0;i<8;i++){CX[i+4]=edge-x[i];CY[i+4]=y[i];R[i+4]=rad[i];}
+  return;
+ }
+ joyX=left+55;joyY=142;extraX=edge-153;
  CX[0]=left+36;CX[1]=edge-36;
- CX[2]=edge-65;CX[3]=edge-24;CX[4]=edge-109;
- CX[5]=edge-44;CX[6]=edge-57;CX[7]=edge-101;
- CX[8]=CX[4];CX[9]=CX[6];CX[10]=CX[7];CX[11]=CX[5];
+ CX[2]=edge-65;CX[3]=edge-24;CX[4]=edge-109;CY[4]=101;R[4]=21;
+ CX[5]=edge-44;CY[5]=153;R[5]=29;CX[6]=edge-57;CY[6]=98;R[6]=21;CX[7]=edge-101;CY[7]=157;R[7]=20;
+ CX[8]=CX[4];CY[8]=101;R[8]=22;CX[9]=CX[6];CY[9]=98;R[9]=22;CX[10]=CX[7];CY[10]=157;R[10]=22;CX[11]=CX[5];CY[11]=153;R[11]=26;
  }
  void state(int value){
  int m=value>=101?value:value==-1?-1:value==1?1:0;
  if(mode==m)return;
  cancel();mode=m;expanded=false;
  }
- boolean visible(int n){return mode==1?(n<4||(expanded?n>=8:n<8)):n==5||mode!=-1&&n<2;}
+ boolean visible(int n){if(unifiedLayout&&mode==1)return n>=4&&(needed==0||n<8);return mode==1?(n<4||(expanded?n>=8:n<8)):n==5||mode!=-1&&n<2;}
  final Map<Integer,Integer> pointers=new HashMap<>();
  final ConcurrentLinkedQueue<Integer> events;
  int stick=-1,screen=-1,mask=0;
@@ -62,14 +78,18 @@ final class Controls {
  int hit(float x,float y){
  if(mode==-1)return 5;
  if(mode>=101)return y>=166?(x<width*.5f?0:1):SCREEN;
- if(mode==1&&needed==0&&Math.hypot(x-extraX,y-129)<19)return TOGGLE;
- if(y>=209&&x<CX[0]+37)return 0;
- if(y>=209&&x>CX[1]-37)return 1;
- if(y>=212&&Math.abs(x-width*.5f)<40)return 5;
- for(int n=2;n<CODES.length;n++){
+ int toggleY=unifiedLayout?184:129;
+ if(!unifiedLayout&&mode==1&&needed==0&&Math.hypot(x-extraX,y-toggleY)<19)return TOGGLE;
+ if(!unifiedLayout){
+  if(y>=209&&x<CX[0]+37)return 0;
+  if(y>=209&&x>CX[1]-37)return 1;
+  if(y>=212&&Math.abs(x-width*.5f)<40)return 5;
+ }
+ int startIdx=unifiedLayout?4:2;
+ for(int n=startIdx;n<CODES.length;n++){
  if(visible(n)&&Math.hypot(x-CX[n],y-CY[n])<=R[n]+3)return n;
  }
- if(Math.hypot(x-joyX,y-joyY)<54)return STICK;
+ if(Math.hypot(x-joyX,y-joyY)<(unifiedLayout?44:54))return STICK;
  return SCREEN;
  }
  int lastX,lastY;

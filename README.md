@@ -1,28 +1,25 @@
-# Ninja School 3 HD · 0.5
+# Ninja School 3 · Huyết Nguyệt HD 4.0HI Fix1
 
-[Tải APK ARM64](NinjaSchool3-arm64.apk?raw=true) · [Mã kiểm tra SHA-256](SHA256SUMS)
+[Tải APK ARM64](https://github.com/kiennvbhred-netizen/NinjaSchool3-Android/releases/download/v4.0HI-Fix1/HuyetNguyet-HD-4.0HI-Fix1-arm64.apk) · [Bản phát hành thử](https://github.com/kiennvbhred-netizen/NinjaSchool3-Android/releases/tag/v4.0HI-Fix1) · [SHA-256](SHA256SUMS)
 
-Bản thử nghiệm ngoại tuyến dành cho Android 7.0 trở lên, CPU arm64-v8a. Nhấn HD ở góc trái để chuyển về Classic. Nút 123 đổi cụm điều khiển thành các phím số. APK dùng chữ ký debug.
+Bản thử nghiệm cho Android 7.0 trở lên, arm64-v8a. Ứng dụng vẫn mang tên Ninja School 3 và mã gói `local.ns3`. APK dùng chữ ký debug. Sao lưu tiến trình trước khi cài thử. Nếu chữ ký khác bản đang dùng, tránh gỡ bản cũ khi chưa có bản sao dữ liệu.
 
-## Mã nguồn
+## Nội dung
 
-- `Native/cpp/` chứa logic C++ và mã được chuyển từ game Java.
-- `Native/Game.java` kết nối game với Android qua JNI.
-- `Native/Controls.java` và `Native/Overlay.java` xử lý thao tác và phím ảo.
-- `Native/assets.zip` chứa bản đồ, hình ảnh và âm thanh. Script giải nén vào `Native/assets/` trong lần build đầu tiên. Khi sửa tài nguyên, cập nhật lại tệp ZIP trước khi commit.
+- Kết nối Phong ấn Ounio và thế giới Huyết Nguyệt qua cổng 14 ↔ 101.
+- HUD HD dùng chung, nút Menu, joystick góc dưới trái và bình nhanh HP/MP.
+- Nhiệm vụ, đấu trường thần kiếm, rèn kiếm, âm thanh và ba mức độ khó.
 
-## Build trên máy cá nhân
+Bản này đang kiểm thử đồng bộ vật phẩm và các thao tác trong Menu giữa hai thế giới.
 
-Cần JDK 17, Android SDK Platform 34, Build Tools 35.0.0, NDK, zip và unzip. Trên macOS, script dùng SDK trong `~/Library/Android/sdk` và NDK 30.0.14904198 theo mặc định. Có thể đặt `ANDROID_HOME` và `ANDROID_NDK_HOME` để chọn thư mục khác.
+## Build APK
+
+Cần JDK 17, Android SDK Platform 34, Build Tools 35.0.0, Android NDK, bash, curl, shasum, zip và unzip. Đặt ANDROID_HOME và ANDROID_NDK_HOME theo máy.
 
 ```bash
 bash Native/build.sh
 ```
 
-APK mới nằm ở `Native/build/NinjaSchool3-arm64.apk`. Script kiểm tra chữ ký sau khi build. Thư mục gốc giữ bản APK đã thử trên máy ảo. Không đưa khóa ký vào Git.
+Lần đầu build, script tải gói tài nguyên HD từ Releases và kiểm tra SHA-256 trước khi giải nén. Khi build ngoại tuyến, đặt HuyetNguyet-4.0HI-assets.zip trong Native trước khi chạy. APK nằm trong Native/build/NinjaSchool3-arm64.apk. Khóa ký riêng của máy không nằm trong kho.
 
-## GitHub Actions
-
-Chọn **Actions → Build native ARM64 APK → Run workflow** để tạo APK thử nghiệm. Mỗi máy build có thể dùng khóa debug khác nhau. Android chỉ cho cài đè khi chữ ký tương thích.
-
-Bản 0.5 đã được kiểm tra trên máy ảo ARM64 ở màn Tìm Ashiko. Các màn sau và boss chưa được kiểm thử xuyên suốt.
+Mặc định bật các tính năng HD qua Native/on.sh. Dùng HN_HD=0 nếu muốn tự đặt từng cờ. Để kiểm thử logic đồng bộ trên máy phát triển, chạy `bash tests/run_40hi_fix1.sh` với trình biên dịch C++17 và Python 3.

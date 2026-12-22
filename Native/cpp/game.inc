@@ -3295,7 +3295,15 @@ L20:pc=20;init18();f.putstatic(111);
 L23:pc=23;f.push(30);
 L25:pc=25;init18();f.putstatic(112);
 L28:pc=28;f.call("Thread.yield",0,0);
-L31:pc=31;init18();f.getstatic(113);
+L31:pc=31;init18();
+ // Restore the two independent Ounio encounter stages before loading monsters.
+ if (G[113].i()==14 && ns3IsActiveJourneyPostMumutaroCompleted()) {
+     init5(); init10();
+     G[99]=V(1); G[97]=V(1);
+     G[286]=V(0); G[442]=V(0); G[476]=V(0); G[477]=V(0);
+     G[169]=V(0); G[183]=V(0); G[368]=V(0);
+ }
+ f.getstatic(113);
 L34:pc=34;init12();f.call(fn205,1,0);
 L37:pc=37;init18();f.getstatic(113);
 L40:pc=40;init12();f.call(fn200,1,0);
@@ -3864,7 +3872,7 @@ L1252:pc=1252;init18();f.call(fn248,0,0);
 L1255:pc=1255;f.getstatic(135);
 L1258:pc=1258;if(f.test(0,0))goto L1272;
 L1261:pc=1261;f.push(0);
-L1262:pc=1262;init18();f.call(fn243,1,0);
+L1262:pc=1262;init18();f.call(fn243,1,0);ns3ApplyPostMumutaroOnContinue();
 L1265:pc=1265;f.push(0);
 L1266:pc=1266;f.putstatic(135);
 L1269:pc=1269;goto L1289;
@@ -3872,7 +3880,7 @@ L1272:pc=1272;f.getstatic(136);
 L1275:pc=1275;if(f.test(0,0))goto L1289;
 L1278:pc=1278;f.push(1);
 L1279:pc=1279;init18();f.putstatic(137);
-L1282:pc=1282;init18();f.call(fn242,0,0);
+L1282:pc=1282;if(ns3OnNewGameIsolated()){init18();f.call(fn242,0,0);}else{f.push(0);init18();f.putstatic(137);}
 L1285:pc=1285;f.push(0);
 L1286:pc=1286;f.putstatic(136);
 L1289:pc=1289;init18();f.getstatic(113);
@@ -4854,6 +4862,9 @@ L182:return {};
 return {};}
 // a.a:(IIII)Z
 V fn42(V* args){Frame f(6,4,args);int pc=0;
+#if defined(NS3_UNIFIED_DIFFICULTY_QA) && NS3_UNIFIED_DIFFICULTY_QA == 1
+if(ns3_diff_is_active_c() && G[140].i()==1 && f.locals[1].i()>0){f.locals[1]=V(ns3_diff_scale_player_hit_against_target_c(f.locals[1].i(),0,0));}
+#endif
 L0:f.getstatic(156);
 L3:f.load(0);
 L4:f.aload('i');
@@ -32032,6 +32043,9 @@ L140:return f.pop();
 return {};}
 // f.a:(III)Z
 V fn122(V* args){Frame f(5,3,args);int pc=0;
+#if defined(NS3_UNIFIED_DIFFICULTY_QA) && NS3_UNIFIED_DIFFICULTY_QA == 1
+if(ns3_diff_is_active_c() && G[140].i()==1 && f.locals[2].i()==0 && f.locals[0].i()>0){f.locals[0]=V(ns3_diff_scale_player_hit_against_target_c(f.locals[0].i(),2,0));}
+#endif
 L0:f.load(2);
 L1:switch(f.pop().i()){case 0:goto L28;case 1:goto L350;case 2:goto L188;default:goto L350;}
 L28:f.getstatic(360);
@@ -47929,6 +47943,9 @@ L240:return f.pop();
 return {};}
 // h.a:(II)V
 V fn156(V* args){Frame f(4,2,args);int pc=0;
+#if defined(NS3_UNIFIED_DIFFICULTY_QA) && NS3_UNIFIED_DIFFICULTY_QA == 1
+if(ns3_diff_is_active_c() && G[140].i()==1 && f.locals[0].i()>0){int _tier=(G[442].i()!=0 || G[477].i()>0 || G[350].i()>0)?2:0;f.locals[0]=V(ns3_diff_scale_incoming_damage_c(f.locals[0].i(),_tier,0));}
+#endif
 L0:f.getstatic(30);
 L3:f.load(0);
 L4:f.isub();
@@ -51161,6 +51178,9 @@ L107:f.putstatic(476);
 L110:f.putstatic(477);
 L113:f.push(500);
 L116:f.putstatic(556);
+#if defined(NS3_UNIFIED_DIFFICULTY_QA) && NS3_UNIFIED_DIFFICULTY_QA == 1
+if(ns3_diff_is_active_c()){int32_t _bhp=G[476].i(),_batk=G[556].i();ns3_diff_scale_entity_once_c(&_bhp,&_batk,2,0,0);G[476]=V(_bhp);G[477]=V(_bhp);G[556]=V(_batk);}
+#endif
 L119:f.push(8);
 L121:f.make(1);
 L124:f.dup();
@@ -85387,7 +85407,11 @@ L38:f.push(208);
 L41:if(f.test(2,1))goto L84;
 L44:f.push(1);
 L45:f.putstatic(804);
+#if defined(NS3_UNIFIED_UI_QA) && NS3_UNIFIED_UI_QA == 1
+L48:f.push(0);
+#else
 L48:f.push(50);
+#endif
 L50:f.putstatic(805);
 L53:f.getstatic(225);
 L56:f.getstatic(805);
@@ -86563,7 +86587,7 @@ L754:f.push(30);
 L756:f.call(fn296,1,0);
 L759:f.load(0);
 L760:f.push(14);
-L762:if(f.test(1,1))goto L779;
+L762:if(f.test(1,1) || ns3IsActiveJourneyPostMumutaroCompleted())goto L779;
 L765:f.getstatic(69);
 L768:f.push(44);
 L770:f.aload('b');
@@ -87256,7 +87280,11 @@ L124:f.iadd();
 L125:f.push(1);
 L126:init0();f.call(fn2,5,0);
 L129:return {};
-L130:f.load(0);
+L130:
+#if defined(NS3_UNIFIED_UI_QA) && NS3_UNIFIED_UI_QA == 1
+if(G[140].i()==1){drawMeters();return {};}
+#endif
+f.load(0);
 L131:f.push(0);
 L132:f.getstatic(808);
 L135:f.push(33);
@@ -92056,9 +92084,9 @@ L6363:pc=6363;f.call(fn284,4,0);
 L6366:pc=6366;f.push(1);
 L6367:pc=6367;f.putstatic(881);
 L6370:pc=6370;f.push(str("saved"));
-L6373:pc=6373;f.call("RecordStore.deleteRecordStoreLjava/lang/String;",1,0);
+L6373:pc=6373;if(!ns3unified::PostMumutaroCompletionHandler::shouldBlockMumutaroDelete("saved",true)){f.call("RecordStore.deleteRecordStoreLjava/lang/String;",1,0);}else{f.pop();if(!ns3IsActiveJourneyPostMumutaroCompleted()){auto _mRes=ns3unified::PostMumutaroCompletionHandler::onNativeMumutaroVictoryBound(false);if(!_mRes.commitVerified){g_b3_pending_mumutaro_retry=true;__android_log_print(ANDROID_LOG_ERROR,"HuyetNguyetB3","Mumutaro commit failed (queued safe retry): %s",_mRes.errorMessage.c_str());}else{g_b3_pending_mumutaro_retry=false;}}}
 L6376:pc=6376;f.push(str("ninjasave"));
-L6379:pc=6379;f.call("RecordStore.deleteRecordStoreLjava/lang/String;",1,0);
+L6379:pc=6379;if(!ns3unified::PostMumutaroCompletionHandler::shouldBlockMumutaroDelete("ninjasave",true)){f.call("RecordStore.deleteRecordStoreLjava/lang/String;",1,0);}else{f.pop();}
 L6382:pc=6382;goto L6398;
 L6385:pc=6385;f.dup();
 L6386:pc=6386;f.store(0);
@@ -103492,7 +103520,8 @@ L9022:pc=9022;f.putstatic(240);
 L9025:pc=9025;f.push(7);
 L9027:pc=9027;f.putstatic(140);
 L9030:pc=9030;goto L11981;
-L9033:pc=9033;f.getstatic(250);
+L9033:pc=9033;if(G[237].i()==1){int32_t _cdeArena=0;int32_t _cdeMode=ns3_unified_combat_eval_original_shop_weapon_c(G[238].i(),&_cdeArena);if(_cdeMode!=0){f.push(7);f.call(fn354,1,0);const char* _cdeHint=ns3_unified_combat_original_shop_hint_c(G[238].i());f.push(str(_cdeHint&&_cdeHint[0]?_cdeHint:"Vũ khí truyền thuyết: Chinh phục Đấu trường Thử Kiếm để mở khóa."));f.call(fn353,1,0);f.getstatic(239);f.putstatic(240);f.push(7);f.putstatic(140);goto L11981;}}
+f.getstatic(250);
 L9036:pc=9036;if(f.test(1,0))goto L9423;
 L9039:pc=9039;f.getstatic(61);
 L9042:pc=9042;f.getstatic(728);
@@ -105542,7 +105571,7 @@ L671:f.getstatic(729);
 L674:f.getstatic(237);
 L677:f.aload('a');
 L678:f.getstatic(238);
-L681:f.aload('a');
+L681:f.aload('a');if(G[237].i()==1){int32_t _cdeArena=0;int32_t _cdeMode=ns3_unified_combat_eval_original_shop_weapon_c(G[238].i(),&_cdeArena);if(_cdeMode==2){f.pop();f.push(str("Đã sở hữu"));}else if(_cdeMode==1){f.pop();f.push(str("Thử Kiếm "+std::to_string(_cdeArena)));}}
 L682:f.getstatic(412);
 L685:f.push(43);
 L687:f.isub();

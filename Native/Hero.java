@@ -3,6 +3,7 @@ package local.ns3;
 import android.graphics.*;
 import android.os.SystemClock;
 import java.util.HashMap;
+import local.ns3.expansion.UnifiedCombatBridge;
 
 /** HD art and secondary motion. The native simulation owns every pose and hit test. */
 final class Hero {
@@ -14,6 +15,8 @@ final class Hero {
  private final Path path=new Path();
 
  private Bitmap blink;
+ private final Bitmap emptyBladeStub=Bitmap.createBitmap(1,1,Bitmap.Config.ARGB_8888);
+ private boolean customBladeActive;
  private Canvas ink;
  private void polygon(int color,float... pts){
  paint.setColor(color);path.reset();path.moveTo(pts[0],pts[1]);
@@ -118,6 +121,12 @@ final class Hero {
  private long sweepTime=-1000;
  private int sweepX,sweepY,sweepDir;
  private float bob;
+ // Reuse the original HD artwork without advancing the base game's animation.
+ Bitmap costume(int id, Bitmap fallback) {
+   Bitmap b=costumes.get(id);
+   return b==null?fallback:b;
+ }
+ Bitmap closedEyes(){return blink;}
  void reset(){drawing=false;}
  void start(Canvas cv,int wx,int wy,int direction,int frame,int blade,int tx,int ty){
  drawing=true;time=SystemClock.uptimeMillis();dir=direction==1?1:-1;
@@ -134,6 +143,9 @@ final class Hero {
  if(ground){paint.setColor(0x55322346);cv.drawOval(x-10,y-1.9f,x+10,y+1,paint);}
  puff(landX,landY,time-landed,0);
  puff(footX,footY,time-step,footDir);
+ UnifiedCombatBridge bridge=UnifiedCombatBridge.getSharedInstance();
+ customBladeActive=(weapon>=0&&bridge!=null&&bridge.shouldReplaceOriginalBlade(weapon));
+ if(customBladeActive){bridge.drawOriginalGameWeapon(cv,wx,wy,dir,weapon,tx,ty,true);}
  }
  private void puff(int wx,int wy,long age,int side){
  if(age>=300)return;
@@ -152,6 +164,7 @@ final class Hero {
  Bitmap part(int id,Bitmap base,int left,int top,int width,int height){
  if(!drawing)return base;
  String name=parts.get(id);if(name==null)return base;
+ if(customBladeActive&&name.startsWith("c/w"))return emptyBladeStub;
  if(name.startsWith("cp/ch")&&height<=21&&height>=18){
  float a=left+(dir==1?5:width-5),b=top+height-5+bob;
  float len=14+Math.min(12,Math.abs(vx)*2)+(weapon>=0?5:0);
@@ -192,7 +205,11 @@ final class Hero {
  float py=sweepY+cameraY-21+i*3-(1-fade)*((i*7)%13);
  box(((int)(190*fade)<<24)|(i%2==0?0xffdd7a:0x8dfaff),px,py,1+fade*2,1);
  }}
- if(weapon>=0&&weapon<=14){
+ if(customBladeActive&&weapon>=0&&weapon<=14){
+ UnifiedCombatBridge bridge=UnifiedCombatBridge.getSharedInstance();
+ if(bridge!=null){bridge.drawOriginalGameWeapon(ink,prevX,prevY,dir,weapon,cameraX,cameraY,false);}
+ if(weapon>=2&&oldWeapon!=weapon){sweepTime=time;sweepX=prevX;sweepY=prevY;sweepDir=dir;}
+ }else if(weapon>=0&&weapon<=14){
  ink.save();ink.translate(x+dir*2,y-15);ink.scale(dir,1);
  if(weapon>=6){
  if(weapon<12){
